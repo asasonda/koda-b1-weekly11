@@ -18,6 +18,7 @@ import org.springframework.web.multipart.support.MissingServletRequestPartExcept
 
 import com.koda.kodaweekly9.auth.exception.RoleNotFoundException;
 import com.koda.kodaweekly9.category.exception.CategoryIdNotFoundException;
+import com.koda.kodaweekly9.notification.exception.NotificationException;
 import com.koda.kodaweekly9.storage.exception.AttachmentException;
 import com.koda.kodaweekly9.supportteam.exception.SupportInactiveException;
 import com.koda.kodaweekly9.supportteam.exception.SupportTeamNotFoundCodeException;
@@ -96,37 +97,36 @@ public class GlobalExceptionHandler {
 
         return problem(
                 HttpStatus.BAD_REQUEST,
-                "Invalid JSON request. Cek property names dan tipe data."
-        );
+                "Invalid JSON request. Cek property names dan tipe data.");
     }
 
     @ExceptionHandler(SupportTeamNotFoundCodeException.class)
-    public ResponseEntity<ProblemDetail> handleSupportTeamNotFound(SupportTeamNotFoundCodeException e){
+    public ResponseEntity<ProblemDetail> handleSupportTeamNotFound(SupportTeamNotFoundCodeException e) {
         return problem(HttpStatus.NOT_FOUND, e.getMessage());
     }
+
     @ExceptionHandler(SupportTeamNotFoundIdException.class)
-    public ResponseEntity<ProblemDetail> handleSupportTeamIdNotFound(SupportTeamNotFoundIdException e){
+    public ResponseEntity<ProblemDetail> handleSupportTeamIdNotFound(SupportTeamNotFoundIdException e) {
         return problem(HttpStatus.NOT_FOUND, e.getMessage());
     }
 
     @ExceptionHandler(SupportInactiveException.class)
-    public  ResponseEntity<ProblemDetail> handleInactive(SupportInactiveException e){
+    public ResponseEntity<ProblemDetail> handleInactive(SupportInactiveException e) {
         return problem(HttpStatus.CONFLICT, e.getMessage());
     }
 
-
     @ExceptionHandler(CategoryIdNotFoundException.class)
-    public ResponseEntity<ProblemDetail> handleCategoryNotFound(CategoryIdNotFoundException e){
+    public ResponseEntity<ProblemDetail> handleCategoryNotFound(CategoryIdNotFoundException e) {
         return problem(HttpStatus.NOT_FOUND, e.getMessage());
     }
 
     @ExceptionHandler(RoleNotFoundException.class)
-    public ResponseEntity<ProblemDetail> handleRoleNotFound(RoleNotFoundException e){
+    public ResponseEntity<ProblemDetail> handleRoleNotFound(RoleNotFoundException e) {
         return problem(HttpStatus.NOT_FOUND, e.getMessage());
     }
 
     @ExceptionHandler(StmNotFoundException.class)
-    public ResponseEntity<ProblemDetail> handleStmNotFound(StmNotFoundException e){
+    public ResponseEntity<ProblemDetail> handleStmNotFound(StmNotFoundException e) {
         return problem(HttpStatus.NOT_FOUND, e.getMessage());
     }
 
@@ -137,12 +137,15 @@ public class GlobalExceptionHandler {
         ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.CONFLICT);
         problem.setTitle("Data Conflict");
         problem.setDetail(
-            "Ticket telah diubah oleh pengguna lain. Silakan refresh data."
-        );
+                "Ticket telah diubah oleh pengguna lain. Silakan refresh data.");
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
     }
 
+    @ExceptionHandler(NotificationException.class)
+    public ResponseEntity<ProblemDetail> handleNotification(NotificationException e) {
+        return problem(e.getStatus(), e.getMessage());
+    }
 
     private ResponseEntity<ProblemDetail> problem(
             HttpStatus status,

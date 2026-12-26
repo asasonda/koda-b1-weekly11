@@ -28,12 +28,12 @@ async function request(path, options = {}) {
     const correlationId =
       response.headers.get("X-Correlation-ID") || problem?.correlationId;
 
-    const meesage =
+    const message =
       problem?.detail || problem?.title || `HTTP Error ${response.status}`;
 
     const reference = correlationId ? ` | Reference: ${correlationId}` : "";
 
-    throw new Error(`${meesage} : ${reference}`);
+    throw new Error(`${message} ${reference}`);
   }
 
   if(response.status === 204){

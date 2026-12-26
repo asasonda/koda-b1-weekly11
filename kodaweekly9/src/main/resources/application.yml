@@ -89,6 +89,15 @@ logging:
 kodaweekly9:
   ticket:
     max-page-size: 100
+  
+  notification:
+    external:
+      base-url: ${NOTIFICATION_BASE_URL:http://127.0.0.1:9097}
+      api-key: ${EXTERNAL_NOTIFICATION_API_KEY:}
+      connection-timeout-ms: ${EXTERNAL_NOTIFICATION_CONNECT_TIMEOUT:300}
+      read-timeout-ms: ${EXTERNAL_NOTIFICATION_READ_TIMEOUT:700}
+      # max-retries: 2
+      # retry-backoff-ms: 250
 
   jwt:
     issuer: "https://auth.kodaweekly9.test"

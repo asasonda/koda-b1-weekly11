@@ -4,6 +4,10 @@ spring:
       hibernate:
         '[format_sql]': true
   
+  config:
+    activate:
+      on-profile: dev
+  
   flyway:
     locations:
     - classpath:db/migration
@@ -42,7 +46,8 @@ kodaweekly9:
   cors:
     allowed-origins:
       - http://localhost:5173
-      - http://localhost:5174
+  
+  test-profile: "DEV-ACTIVE"
 
 springdoc:
   api-docs:

@@ -39,6 +39,9 @@ public class notification {
     @Column(name = "type", nullable = false)
     private NotificationType type;
 
+    @Column(name = "title", nullable = false, length = 150)
+    private String title;
+
     @Column(name = "message", nullable = false, columnDefinition = "TEXT")
     private String message;
 
@@ -50,4 +53,11 @@ public class notification {
 
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
+
+    public void markAsRead() {
+        if (!Boolean.TRUE.equals(this.isRead)) {
+            this.isRead = true;
+            this.readAt = OffsetDateTime.now();
+        }
+    }
 }

@@ -1,0 +1,64 @@
+@baseUrl = http://localhost:2026
+@simUrl = http://127.0.0.1:9097
+@eventId = EVT-TEST001
+@token = eyJraWQiOiJ4SUwxYTZheDByN3BudTlCMFZ0XzI5cHBBaUdZeHRQbUhEdmF6TG90eUpFIiwidHlwIjoiSldUIiwiYWxnIjoiSFMyNTYifQ.eyJpc3MiOiJodHRwczovL2F1dGgua29kYXdlZWtseTkudGVzdCIsInN1YiI6IjIiLCJhdWQiOiJrb2Rhd2Vla2x5OS1hcGkiLCJleHAiOjE3OTgyNzYxNTUsImlhdCI6MTc5ODI3MjU1NSwicm9sZXMiOlsiUkVRVUVTVEVSIl19.HU-euUX6m3EV-WP8UqUmOPi2DFnVowU3a_2o2kpaocM
+
+### Happy path POST (202 Accepted)
+POST {{baseUrl}}/api/v1/demo/notifications
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "eventId": "{{eventId}}",
+  "recipientEmail": "agent@kodadesk.local",
+  "recipientRef": "USR-101",
+  "template": "TICKET_ASSIGNED",
+  "subject": "Tiket #101 di-assign",
+  "message": "Tiket #101 di-assign ke kamu"
+}
+
+### Idempotency - kirim eventId & payload yang sama (harus aman / tidak duplikat)
+POST {{baseUrl}}/api/v1/demo/notifications
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "eventId": "{{eventId}}",
+  "recipientEmail": "agent@kodadesk.local",
+  "recipientRef": "USR-101",
+  "template": "TICKET_ASSIGNED",
+  "subject": "Tiket #101 di-assign",
+  "message": "Tiket #101 di-assign ke kamu"
+}
+
+### Conflict (409) - ubah recipientRef atau template
+POST {{baseUrl}}/api/v1/demo/notifications
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "eventId": "{{eventId}}",
+  "recipientEmail": "agent@kodadesk.local",
+  "recipientRef": "USR-999",
+  "template": "TICKET_ASSIGNED",
+  "subject": "Tiket #101 di-assign",
+  "message": "Tiket #101 di-assign ke kamu"
+}
+
+### Cek status GET (200 OK)
+GET {{baseUrl}}/api/v1/demo/notifications/{{eventId}}
+Authorization: Bearer {{token}}
+
+
+### Test Timeout / DELAY (read-timeout 700ms < delay 2000ms)
+GET {{baseUrl}}/api/v1/demo/notifications/EVT-SLOW
+Authorization: Bearer {{token}}
+
+
+### Retry Status berhasil
+GET {{baseUrl}}/api/v1/demo/notifications/EVT-42
+Authorization: Bearer {{token}}
+
+### retri
+GET {{baseUrl}}/api/v1/demo/notifications/EVT-503
+Authorization: Bearer {{token}}

@@ -3,7 +3,13 @@
 ### get by id Ticket
 GET {{base}}/api/v1/ticket/1
 Origin: http://localhost:5173
-Access-Control-Request-Method: GET
+Access-Control-Request-Method: POST 
+Access-Control-Request-Headers: content-type
+
+### get by id Ticket
+GET {{base}}/api/v1/auth/login
+Origin: http://localhost:5173
+Access-Control-Request-Method: POST 
 Access-Control-Request-Headers: content-type
 
 ### get id
