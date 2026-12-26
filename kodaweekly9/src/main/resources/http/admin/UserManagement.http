@@ -1,0 +1,42 @@
+@base = http://localhost:2026
+
+@token = eyJraWQiOiJmNlVCQV9jZWJLMW1udWhlZ094cDd5ZHBUeC0wZjQ4ZjR2NFdHaVpCNHEwIiwidHlwIjoiSldUIiwiYWxnIjoiSFMyNTYifQ.eyJpc3MiOiJodHRwczovL2F1dGgua29kYXdlZWtseTkudGVzdCIsInN1YiI6IjEiLCJhdWQiOiJrb2Rhd2Vla2x5OS1hcGkiLCJleHAiOjE3OTc4ODI4NTUsImlhdCI6MTc5Nzg3OTI1NSwicm9sZXMiOlsiQURNSU4iXX0.1L_-Pm9TYrfrzfqpFktHYLENm58ntHzhTDtkrh4nILM
+### lihat user
+GET {{base}}/api/v1/users
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### lihat by id
+GET {{base}}/api/v1/users/7
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### change active
+PATCH {{base}}/api/v1/users/1/active
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "active": true
+}
+
+### tambah role
+POST {{base}}/api/v1/users/1/roles
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "roleName": "tess"
+}
+
+### replace role
+PUT {{base}}/api/v1/users/7/roles
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "roles": [
+        "AGENT"
+    ]
+}
