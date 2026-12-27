@@ -1,5 +1,5 @@
 @base = http://localhost:2026
-@token = eyJraWQiOiJmNlVCQV9jZWJLMW1udWhlZ094cDd5ZHBUeC0wZjQ4ZjR2NFdHaVpCNHEwIiwidHlwIjoiSldUIiwiYWxnIjoiSFMyNTYifQ.eyJpc3MiOiJodHRwczovL2F1dGgua29kYXdlZWtseTkudGVzdCIsInN1YiI6IjExIiwiYXVkIjoia29kYXdlZWtseTktYXBpIiwiZXhwIjoxNzk3ODgyOTUyLCJpYXQiOjE3OTc4NzkzNTIsInJvbGVzIjpbIlJFUVVFU1RFUiJdfQ.RTOXDiRiVxCobmBZIzzGhDq25hKMtE4QXTala5PIbMo
+@token = eyJraWQiOiJOSXRCOXQxdXhFRFhVR1RmNXJCbHFCQnBuT25yQUJhVVhtX0c1TElPc2Y0IiwidHlwIjoiSldUIiwiYWxnIjoiSFMyNTYifQ.eyJpc3MiOiJodHRwczovL2F1dGgua29kYXdlZWtseTkudGVzdCIsInN1YiI6IjgiLCJhdWQiOiJrb2Rhd2Vla2x5OS1hcGkiLCJleHAiOjE3OTgzNjQ0MzIsImlhdCI6MTc5ODM2MDgzMiwicm9sZXMiOlsiUkVRVUVTVEVSIl19.iKgVT7JWdkyeBRADInU7vgAhtCsiXpWZpSmOqHdfTxE
 
 ### create
 POST {{base}}/api/v1/ticket
@@ -7,11 +7,11 @@ Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-    "categoryId": 2,
-    "title": "Jaringan lemot",
-    "description": "jaringan lemot tess",
+    "categoryId": 1,
+    "title": "Request LAN Port Activation",
+    "description": "Mohon aktivasi port LAN untuk workstation baru di ruang Finance.",
     "ticketType": "SERVICE_REQUEST",
-    "priority": "HIGH"
+    "priority": "MEDIUM"
 }
 
 ### Update Ticket

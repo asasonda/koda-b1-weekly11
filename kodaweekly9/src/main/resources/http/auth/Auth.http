@@ -5,11 +5,11 @@ POST {{base}}/api/v1/auth/register
 Content-Type: application/json
 
 {
-    "userName": "saitama",
-    "fullName": "Saitama",
-    "email": "saitama@gmail.com",
+    "userName": "yuno",
+    "fullName": "yuno",
+    "email": "yuno@gmail.com",
     "phone": "081355668805",
-    "password": "saitama@@12345"
+    "password": "yuno@@12345"
 }
 
 ### login
@@ -18,8 +18,8 @@ POST {{base}}/api/v1/auth/login
 Content-Type: application/json
 
 {
-    "email": "saitama@gmail.com",
-    "password": "saitama@@12345"
+    "email": "yuno@gmail.com",
+    "password": "yuno@@12345"
 }
 
 ### agent
@@ -28,8 +28,8 @@ POST {{base}}/api/v1/auth/login
 Content-Type: application/json
 
 {
-    "email": "yami@gmail.com",
-    "password": "yami@@12345"
+    "email": "asta@gmail.com",
+    "password": "asta@@12345"
 }
 
 ### supervisor

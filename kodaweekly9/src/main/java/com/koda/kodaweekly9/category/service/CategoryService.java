@@ -68,7 +68,8 @@ public class CategoryService {
             supportTeam, 
             code,
             request.name(), 
-            request.description()
+            request.description(),
+            request.requiresApproval()
         );
 
         Category save = repository.save(category);
@@ -102,7 +103,10 @@ public class CategoryService {
             supportTeam, 
             request.name(), 
             request.description(), 
-            request.isActive()
+            request.isActive(),
+            request.requiresApproval() == null
+                ? category.getRequiresApproval()
+                : request.requiresApproval()
         );
         return CategoryResponse.from(category);
     }

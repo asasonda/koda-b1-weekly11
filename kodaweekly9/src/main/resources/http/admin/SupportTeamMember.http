@@ -1,6 +1,6 @@
 @base = http://localhost:2026
 
-@token = eyJraWQiOiJmNlVCQV9jZWJLMW1udWhlZ094cDd5ZHBUeC0wZjQ4ZjR2NFdHaVpCNHEwIiwidHlwIjoiSldUIiwiYWxnIjoiSFMyNTYifQ.eyJpc3MiOiJodHRwczovL2F1dGgua29kYXdlZWtseTkudGVzdCIsInN1YiI6IjEiLCJhdWQiOiJrb2Rhd2Vla2x5OS1hcGkiLCJleHAiOjE3OTc4NzI0NDQsImlhdCI6MTc5Nzg2ODg0NCwicm9sZXMiOlsiQURNSU4iXX0.7O_4E4j61hUdHD3-VHFQq4ac8Uk34MAm6TbGp5i9vwc
+@token = eyJraWQiOiJ4SUwxYTZheDByN3BudTlCMFZ0XzI5cHBBaUdZeHRQbUhEdmF6TG90eUpFIiwidHlwIjoiSldUIiwiYWxnIjoiSFMyNTYifQ.eyJpc3MiOiJodHRwczovL2F1dGgua29kYXdlZWtseTkudGVzdCIsInN1YiI6IjEiLCJhdWQiOiJrb2Rhd2Vla2x5OS1hcGkiLCJleHAiOjE3OTgzMDUzMTgsImlhdCI6MTc5ODMwMTcxOCwicm9sZXMiOlsiQURNSU4iXX0.0ysUPIGuB5Zf9pcfU-xzBcdrtOf__bMOREVoEQkDJvQ
 
 ### GET all - Filter & Pagination
 GET {{base}}/api/v1/support-team-member?supportTeamId=1&page=0&size=10&sortBy=joinedAt&direction=DESC
@@ -25,8 +25,8 @@ Content-Type: application/json
 
 {
     "supportTeamId": 1,
-    "userId": 5,
-    "memberRole": "Leader"
+    "userId": 3,
+    "memberRole": "AGENT"
 }
 
 ### update

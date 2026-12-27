@@ -91,6 +91,9 @@ public class SecurityConfiguration {
 
                                                 .requestMatchers(HttpMethod.PUT, "/api/v1/ticket/*/assign")
                                                 .hasRole("SUPERVISOR")
+                                                .requestMatchers(HttpMethod.PATCH, "/api/v1/ticket/*/reassign")
+                                                .hasRole("SUPERVISOR")
+
                                                 .requestMatchers(HttpMethod.PUT, "/api/v1/ticket/*/start")
                                                 .hasRole("AGENT")
                                                 .requestMatchers(HttpMethod.PUT, "/api/v1/ticket/*/hold")
@@ -125,6 +128,11 @@ public class SecurityConfiguration {
                                                 .hasRole("REQUESTER")
                                                 .requestMatchers(HttpMethod.POST, "/api/v1/demo/notifications")
                                                 .hasRole("REQUESTER")
+
+                                                .requestMatchers("/api/v1/notifications/**")
+                                                .hasAnyRole("REQUESTER", "AGENT", "SUPERVISOR", "ADMIN")
+
+                                                .requestMatchers("/api/v1/ticket-approvals/**").hasRole("SUPERVISOR")
 
                                                 .anyRequest().denyAll())
                                 .exceptionHandling(errors -> errors

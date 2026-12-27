@@ -15,6 +15,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 import com.koda.kodaweekly9.notification.dto.ExternalNotificationRequest;
+import com.koda.kodaweekly9.notification.dto.ExternalNotificationResponse;
 import com.koda.kodaweekly9.notification.dto.ExternalNotificationStatusResponse;
 import com.koda.kodaweekly9.notification.exception.NotificationException;
 
@@ -29,7 +30,7 @@ public class ExternalNotificationClient {
 
     public ExternalNotificationClient(
         @Qualifier("notificationRestClient") RestClient restClient,
-        @Qualifier("notificationGetRetry") Retry retry
+        @Qualifier("notificationStatusRetry") Retry retry
     ) {
         this.restClient = restClient;
         this.retry = retry;
@@ -80,20 +81,49 @@ public class ExternalNotificationClient {
 
     public ExternalNotificationStatusResponse getStatus(String eventId) {
         Objects.requireNonNull(eventId, "eventId must not be null");
+        log.info("Mengecek status external notification, eventId={}", eventId);
         return retry.executeSupplier(() -> getOnce(eventId));
     }
 
-    public void send(ExternalNotificationRequest body) {
+    public ExternalNotificationResponse send(ExternalNotificationRequest body) {
         Objects.requireNonNull(body, "body must not be null");
+        log.info(
+                "Mengirim external notification, eventId={}, template={}",
+                body.eventId(),
+                body.template()
+        );
+
         try {
-            restClient.post()
+            var response = restClient.post()
                     .uri("/notifications")
                     .contentType(MediaType.APPLICATION_JSON)
                     .header("Idempotency-Key", body.eventId())
                     .body(body)
                     .retrieve()
-                    .onStatus(s -> s.value() != 200 && s.value() != 202, this::reject)
-                    .toBodilessEntity();
+                    .onStatus(
+                            s -> s.value() != 200 && s.value() != 202,
+                            this::reject
+                    )
+                    .body(ExternalNotificationResponse.class);
+
+            if (response == null
+                    || !body.eventId().equals(response.eventId())
+                    || response.status() == null
+                    || response.status().isBlank()) {
+                throw new NotificationException(
+                        HttpStatus.BAD_GATEWAY,
+                        "Response pengiriman notifikasi tidak valid"
+                );
+            }
+
+            log.info(
+                    "External notification diterima provider, eventId={}, status={}",
+                    response.eventId(),
+                    response.status()
+            );
+
+            return response;
+
         } catch (RestClientException e) {
             throw translate(e);
         }

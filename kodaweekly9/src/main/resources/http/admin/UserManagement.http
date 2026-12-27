@@ -1,6 +1,6 @@
 @base = http://localhost:2026
 
-@token = eyJraWQiOiJmNlVCQV9jZWJLMW1udWhlZ094cDd5ZHBUeC0wZjQ4ZjR2NFdHaVpCNHEwIiwidHlwIjoiSldUIiwiYWxnIjoiSFMyNTYifQ.eyJpc3MiOiJodHRwczovL2F1dGgua29kYXdlZWtseTkudGVzdCIsInN1YiI6IjEiLCJhdWQiOiJrb2Rhd2Vla2x5OS1hcGkiLCJleHAiOjE3OTc4ODI4NTUsImlhdCI6MTc5Nzg3OTI1NSwicm9sZXMiOlsiQURNSU4iXX0.1L_-Pm9TYrfrzfqpFktHYLENm58ntHzhTDtkrh4nILM
+@token = eyJraWQiOiJ4SUwxYTZheDByN3BudTlCMFZ0XzI5cHBBaUdZeHRQbUhEdmF6TG90eUpFIiwidHlwIjoiSldUIiwiYWxnIjoiSFMyNTYifQ.eyJpc3MiOiJodHRwczovL2F1dGgua29kYXdlZWtseTkudGVzdCIsInN1YiI6IjEiLCJhdWQiOiJrb2Rhd2Vla2x5OS1hcGkiLCJleHAiOjE3OTgzMDUzMTgsImlhdCI6MTc5ODMwMTcxOCwicm9sZXMiOlsiQURNSU4iXX0.0ysUPIGuB5Zf9pcfU-xzBcdrtOf__bMOREVoEQkDJvQ
 ### lihat user
 GET {{base}}/api/v1/users
 Authorization: Bearer {{token}}
@@ -31,12 +31,12 @@ Content-Type: application/json
 }
 
 ### replace role
-PUT {{base}}/api/v1/users/7/roles
+PUT {{base}}/api/v1/users/4/roles
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
     "roles": [
-        "AGENT"
+        "SUPERVISOR"
     ]
 }

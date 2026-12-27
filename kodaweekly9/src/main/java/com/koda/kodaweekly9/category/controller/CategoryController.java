@@ -58,9 +58,9 @@ public class CategoryController {
         return ResponseEntity.ok(service.update(id, request));
     }
 
-    @DeleteMapping
+    @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Void> delete(long id){
+    public ResponseEntity<Void> delete(@PathVariable("id") long id){
         service.delete(id);
         return ResponseEntity.noContent().build();
     }

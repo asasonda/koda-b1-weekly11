@@ -16,12 +16,15 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 @Getter
 @Entity
 @Table(name = "notifications")
-public class notification {
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class Notification {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
@@ -52,12 +55,28 @@ public class notification {
     private OffsetDateTime readAt;
 
     @Column(name = "created_at", nullable = false)
-    private OffsetDateTime createdAt;
+    private OffsetDateTime createdAt = OffsetDateTime.now();
 
     public void markAsRead() {
         if (!Boolean.TRUE.equals(this.isRead)) {
             this.isRead = true;
             this.readAt = OffsetDateTime.now();
         }
+    }
+
+    public Notification(
+        AppUser user,
+        Ticket ticket,
+        NotificationType type,
+        String title,
+        String message
+    ) {
+        this.user = user;
+        this.ticket = ticket;
+        this.type = type;
+        this.title = title;
+        this.message = message;
+        this.isRead = false;
+        this.createdAt = OffsetDateTime.now();
     }
 }

@@ -1,5 +1,5 @@
 @base = http://localhost:2026
-@token = eyJraWQiOiJmNlVCQV9jZWJLMW1udWhlZ094cDd5ZHBUeC0wZjQ4ZjR2NFdHaVpCNHEwIiwidHlwIjoiSldUIiwiYWxnIjoiSFMyNTYifQ.eyJpc3MiOiJodHRwczovL2F1dGgua29kYXdlZWtseTkudGVzdCIsInN1YiI6IjciLCJhdWQiOiJrb2Rhd2Vla2x5OS1hcGkiLCJleHAiOjE3OTc4ODMxOTAsImlhdCI6MTc5Nzg3OTU5MCwicm9sZXMiOlsiQUdFTlQiXX0.xzLKH3xh04ERZ30JJFapNGyF8EwWlFOxKeeJ7OG6R8A
+@token = eyJraWQiOiJOSXRCOXQxdXhFRFhVR1RmNXJCbHFCQnBuT25yQUJhVVhtX0c1TElPc2Y0IiwidHlwIjoiSldUIiwiYWxnIjoiSFMyNTYifQ.eyJpc3MiOiJodHRwczovL2F1dGgua29kYXdlZWtseTkudGVzdCIsInN1YiI6IjQiLCJhdWQiOiJrb2Rhd2Vla2x5OS1hcGkiLCJleHAiOjE3OTgzNjQ2MjQsImlhdCI6MTc5ODM2MTAyNCwicm9sZXMiOlsiU1VQRVJWSVNPUiJdfQ.6NIQ8dXGrnP523Qx1bqWYHw1nHObDSFqJmyjhYBzf9Y
 
 
 ### Get All Tickets
@@ -15,12 +15,33 @@ GET {{base}}/api/v1/support-team-member?supportTeamId=1&page=0&size=10&sortBy=jo
 Authorization: Bearer {{token}}
 
 ### assign
-PUT {{base}}/api/v1/ticket/4/assign
+PUT {{base}}/api/v1/ticket/2/assign
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-    "assigneeId": 7
+    "assigneeId": 3
+}
+
+### reassign
+PATCH {{base}}/api/v1/ticket/1/reassign
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "assigneeId": 5
+}
+
+### approve
+POST {{base}}/api/v1/ticket-approvals/1/approve
+Authorization: Bearer {{token}}
+
+### reject
+POST {{base}}/api/v1/ticket-approvals/1/reject
+Authorization: Bearer {{token}}
+Content-Type: application/json
+{
+    "rejectionReason": "Informasi pendukung belum lengkap"
 }
 
 ### cancel

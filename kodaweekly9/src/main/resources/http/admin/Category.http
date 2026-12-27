@@ -1,6 +1,6 @@
 @base = http://localhost:2026
 
-@token = eyJraWQiOiJmNlVCQV9jZWJLMW1udWhlZ094cDd5ZHBUeC0wZjQ4ZjR2NFdHaVpCNHEwIiwidHlwIjoiSldUIiwiYWxnIjoiSFMyNTYifQ.eyJpc3MiOiJodHRwczovL2F1dGgua29kYXdlZWtseTkudGVzdCIsInN1YiI6IjEiLCJhdWQiOiJrb2Rhd2Vla2x5OS1hcGkiLCJleHAiOjE3OTc4ODMxMDMsImlhdCI6MTc5Nzg3OTUwMywicm9sZXMiOlsiQURNSU4iXX0.dGCRSRvHsFxmFdkZZCk4nGjyZpLzn3LSrZ0U2wZbz3s
+@token = eyJraWQiOiJ4SUwxYTZheDByN3BudTlCMFZ0XzI5cHBBaUdZeHRQbUhEdmF6TG90eUpFIiwidHlwIjoiSldUIiwiYWxnIjoiSFMyNTYifQ.eyJpc3MiOiJodHRwczovL2F1dGgua29kYXdlZWtseTkudGVzdCIsInN1YiI6IjEiLCJhdWQiOiJrb2Rhd2Vla2x5OS1hcGkiLCJleHAiOjE3OTgzMDUzMTgsImlhdCI6MTc5ODMwMTcxOCwicm9sZXMiOlsiQURNSU4iXX0.0ysUPIGuB5Zf9pcfU-xzBcdrtOf__bMOREVoEQkDJvQ
 GET {{base}}/api/v1/category
 Authorization: Bearer {{token}}
 Accept: application/json
@@ -17,9 +17,22 @@ Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-    "supportTeamId": 4,
-    "name": "Network",
-    "description": "Gangguan konektivitas jaringan seperti Wi-Fi lemot"
+    "supportTeamId": 1,
+    "name": "Hardware Repair",
+    "description": "Perbaikan perangkat",
+    "requiresApproval": false
+}
+
+### create approval trus
+POST {{base}}/api/v1/category
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "supportTeamId": 1,
+    "name": "Network Access Request",
+    "description": "Permintaan akses VPN, LAN, konfigurasi jaringan, dan perubahan hak akses jaringan",
+    "requiresApproval": true
 }
 
 ### update category
@@ -36,5 +49,5 @@ Content-Type: application/json
 
 
 ### delete
-DELETE {{base}}/api/v1/category/1
+DELETE {{base}}/api/v1/category/2
 Authorization: Bearer {{token}}

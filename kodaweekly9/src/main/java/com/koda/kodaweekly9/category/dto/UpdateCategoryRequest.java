@@ -16,5 +16,7 @@ public record UpdateCategoryRequest(
     String description,
 
     @NotNull(message = "Activated Category is required")
-    Boolean isActive
+    Boolean isActive,
+
+    Boolean requiresApproval
 ) {}

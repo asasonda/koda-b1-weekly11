@@ -3,8 +3,6 @@ package com.koda.kodaweekly9.ticket.controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-
-import com.koda.kodaweekly9.auth.security.AppUserPrincipal;
 import com.koda.kodaweekly9.common.dto.PageResponse;
 import com.koda.kodaweekly9.ticket.dto.TicketDetailResponse;
 import com.koda.kodaweekly9.ticket.dto.TicketListResponse;
@@ -28,6 +26,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -85,6 +84,15 @@ public class TicketController {
             @Valid @RequestBody AssignTicketRequest request
     ) {
         return ResponseEntity.ok(service.assign(ticketId, request));
+    }
+
+    @PatchMapping("/{ticketId}/reassign")
+    @PreAuthorize("hasRole('SUPERVISOR')")
+    public ResponseEntity<TicketResponse> reassign(
+            @PathVariable Long ticketId,
+            @Valid @RequestBody AssignTicketRequest request
+    ) {
+        return ResponseEntity.ok(service.reassign(ticketId, request));
     }
 
     @PutMapping("/{ticketId}/start")

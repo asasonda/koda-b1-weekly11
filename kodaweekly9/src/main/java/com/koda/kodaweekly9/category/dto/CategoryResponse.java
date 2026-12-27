@@ -8,6 +8,7 @@ public record CategoryResponse(
     String name,
     String description,
     Boolean isActive,
+    Boolean requiresApproval,
     Long supportTeamId,
     String supportTeamCode,
     String supportTeamName
@@ -19,6 +20,7 @@ public record CategoryResponse(
             category.getName(),
             category.getDescription(),
             category.getIsActive(),
+            category.getRequiresApproval(),
             category.getSupportTeam().getId(),
             category.getSupportTeam().getCode(),
             category.getSupportTeam().getName()

@@ -33,11 +33,11 @@ public class NotificationClientConfiguration {
         int connectMs = Math.max(100, properties.connectionTimeoutMs());
         long readMs = Math.max(100L, properties.readTimeoutMs());
 
-        HttpClient jdkClient = HttpClient.newBuilder()
+        HttpClient httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofMillis(connectMs))
                 .build();
 
-        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(jdkClient);
+        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(httpClient);
         factory.setReadTimeout(Duration.ofMillis(readMs));
 
         RestClient.Builder configured = builder
@@ -52,23 +52,23 @@ public class NotificationClientConfiguration {
         return configured.build();
     }
 
-    @Bean(name = "notificationGetRetry")
-    public Retry notificationGetRetry() {
-        var config = RetryConfig.custom()
+    @Bean(name = "notificationStatusRetry")
+    public Retry notificationStatusRetry() {
+        RetryConfig config = RetryConfig.custom()
                 .maxAttempts(2)
                 .waitDuration(Duration.ofMillis(150))
-                .retryOnException(
-                        ex -> ex instanceof NotificationException e
-                                && e.getStatus() == HttpStatus.SERVICE_UNAVAILABLE)
+                .retryOnException(ex ->
+                        ex instanceof NotificationException e
+                                && (e.getStatus().is5xxServerError()))
                 .build();
-        Retry retry = Retry.of("notification-get", config);
+
+        Retry retry = Retry.of("notification-status", config);
 
         retry.getEventPublisher()
-            .onRetry(event -> log.warn(
-                    "Retry notification API: attempt={}, eventId belum tersedia, error={}",
-                    event.getNumberOfRetryAttempts(),
-                    event.getLastThrowable().getMessage()
-            ));
+                .onRetry(event -> log.warn(
+                        "Retry pengecekan status notification, attempt={}",
+                        event.getNumberOfRetryAttempts()
+                ));
 
         return retry;
     }

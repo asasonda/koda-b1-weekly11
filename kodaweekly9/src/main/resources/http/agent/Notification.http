@@ -1,0 +1,23 @@
+@base = http://localhost:2026
+@token = eyJraWQiOiJOSXRCOXQxdXhFRFhVR1RmNXJCbHFCQnBuT25yQUJhVVhtX0c1TElPc2Y0IiwidHlwIjoiSldUIiwiYWxnIjoiSFMyNTYifQ.eyJpc3MiOiJodHRwczovL2F1dGgua29kYXdlZWtseTkudGVzdCIsInN1YiI6IjMiLCJhdWQiOiJrb2Rhd2Vla2x5OS1hcGkiLCJleHAiOjE3OTgzNjkzNTQsImlhdCI6MTc5ODM2NTc1NCwicm9sZXMiOlsiQUdFTlQiXX0.NjUPB0rVbUOZDCl_htWfQag4YIoJPXtfIfQAaLvoP2k
+
+
+### Get My Notifications
+GET {{base}}/api/v1/notifications
+Authorization: Bearer {{token}}
+
+### Get My Notifications Pagination
+GET {{base}}/api/v1/notifications?page=0&size=10
+Authorization: Bearer {{token}}
+
+### Get Unread Count
+GET {{base}}/api/v1/notifications/unread-count
+Authorization: Bearer {{token}}
+
+### Mark Notification As Read
+PATCH {{base}}/api/v1/notifications/1/read
+Authorization: Bearer {{token}}
+
+### Mark All Notifications As Read
+PATCH {{base}}/api/v1/notifications/read-all
+Authorization: Bearer {{token}}

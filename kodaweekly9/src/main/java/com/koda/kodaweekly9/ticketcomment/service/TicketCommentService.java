@@ -2,6 +2,7 @@ package com.koda.kodaweekly9.ticketcomment.service;
 
 import java.util.List;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -18,6 +19,7 @@ import com.koda.kodaweekly9.ticket.models.Ticket;
 import com.koda.kodaweekly9.ticket.repository.TicketRepository;
 import com.koda.kodaweekly9.ticketcomment.dto.TicketCommentRequest;
 import com.koda.kodaweekly9.ticketcomment.dto.TicketCommentResponse;
+import com.koda.kodaweekly9.ticketcomment.event.NewPublicReplyEvent;
 import com.koda.kodaweekly9.ticketcomment.models.TicketComment;
 import com.koda.kodaweekly9.ticketcomment.repository.TicketCommentRepository;
 
@@ -30,6 +32,8 @@ public class TicketCommentService {
     private final TicketRepository ticketRepository;
     private final AppUserRepository userRepository;
     private final SupportTeamMemberRepository memberRepository;
+
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public TicketCommentResponse create(
@@ -79,6 +83,29 @@ public class TicketCommentService {
         );
 
         TicketComment savedComment = repository.save(comment);
+
+        if (!Boolean.TRUE.equals(request.isInternal())) {
+
+                Long recipientId = null;
+
+                if (roles.contains("REQUESTER")) {
+                        if (ticket.getAssignee() != null) {
+                        recipientId = ticket.getAssignee().getId();
+                        }
+                } else {
+                        recipientId = ticket.getRequester().getId();
+                }
+
+                if (recipientId != null && !recipientId.equals(userId)) {
+                        eventPublisher.publishEvent(
+                                new NewPublicReplyEvent(
+                                        ticket.getId(),
+                                        userId,
+                                        recipientId
+                                )
+                        );
+                }
+        }
 
         return TicketCommentResponse.from(savedComment);
     }

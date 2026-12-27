@@ -15,5 +15,7 @@ public record CategoryRequest(
     String name,
 
     @Size(max = 500, message = "Max is 500 karakter")
-    String description
+    String description,
+
+    Boolean requiresApproval
 ) {}

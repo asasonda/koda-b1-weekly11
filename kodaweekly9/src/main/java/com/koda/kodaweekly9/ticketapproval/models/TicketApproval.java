@@ -18,11 +18,14 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
+import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 @Getter
 @Entity
 @Table(name = "ticket_approvals")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class TicketApproval {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -58,4 +61,25 @@ public class TicketApproval {
     @Column(name = "version", nullable = false)
     private long version;
 
+    public TicketApproval(Ticket ticket, AppUser requestedBy) {
+        this.ticket = ticket;
+        this.requestedBy = requestedBy;
+        this.status = ApprovalStatus.PENDING;
+        this.requestedAt = OffsetDateTime.now();
+        this.version = 0;
+    }
+
+    public void approve(AppUser decidedBy) {
+        this.status = ApprovalStatus.APPROVED;
+        this.decidedBy = decidedBy;
+        this.decidedAt = OffsetDateTime.now();
+        this.rejectionReason = null;
+    }
+
+    public void reject(AppUser decidedBy, String rejectionReason) {
+        this.status = ApprovalStatus.REJECTED;
+        this.decidedBy = decidedBy;
+        this.decidedAt = OffsetDateTime.now();
+        this.rejectionReason = rejectionReason;
+    }
 }

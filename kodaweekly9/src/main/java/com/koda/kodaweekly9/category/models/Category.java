@@ -51,21 +51,23 @@ public class Category{
 
     protected Category(){}
 
-    public Category(SupportTeam supportTeam, String code, String name, String description) {
+    public Category(SupportTeam supportTeam, String code, String name, String description, Boolean requiresApproval) {
         this.supportTeam = supportTeam;
         this.code = code;
         this.name = name;
         this.description = description;
         this.isActive = true;
         this.requiresApproval = false;
+        this.requiresApproval = Boolean.TRUE.equals(requiresApproval);
         this.createdAt = OffsetDateTime.now();
     }
 
-    public void updated(SupportTeam supportTeam, String name, String description, Boolean isActive){
+    public void updated(SupportTeam supportTeam, String name, String description, Boolean isActive, Boolean requiresApproval){
         this.supportTeam = supportTeam;
         this.name = name;
         this.description = description;
         this.isActive = isActive;
+        this.requiresApproval = requiresApproval;
         this.updatedAt = OffsetDateTime.now();
     }
 
