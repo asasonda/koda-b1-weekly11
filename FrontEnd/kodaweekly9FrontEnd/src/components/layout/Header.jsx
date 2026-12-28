@@ -5,6 +5,7 @@ export function Header({
   breadcrumbs = [],
   userInitial = "M",
   hasUnreadNotification = false,
+  unreadCount = 0,
   isMobileMenuOpen = false,
   onToggleMobileMenu,
   onNotificationClick,
@@ -43,7 +44,7 @@ export function Header({
           {breadcrumbs.map((crumb, index) => {
             const isLast = index === breadcrumbs.length - 1;
             return (
-              <React.Fragment key={crumb.label}>
+              <React.Fragment key={`${crumb.label}-${index}`}>
                 {index > 0 && <span className="text-slate-300">/</span>}
                 {isLast ? (
                   <span className="font-medium text-slate-900">
@@ -62,12 +63,18 @@ export function Header({
         <button
           type="button"
           onClick={onNotificationClick}
-          className="relative flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 lg:h-9 lg:w-9 max-lg:border-white/15 max-lg:bg-transparent max-lg:text-white max-lg:hover:bg-white/10"
+          className="relative flex h-8 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-slate-600 transition-colors hover:bg-slate-50 lg:h-9 max-lg:border-white/15 max-lg:bg-transparent max-lg:text-white max-lg:hover:bg-white/10"
           aria-label="Notifications"
         >
           <Bell className="h-4 w-4" />
-          {hasUnreadNotification && (
-            <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-blue-500" />
+          {unreadCount > 0 ? (
+            <span className="flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-[#2563EB] px-1 text-[10px] font-bold text-white">
+              {unreadCount > 99 ? "99+" : unreadCount}
+            </span>
+          ) : (
+            hasUnreadNotification && (
+              <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-blue-500" />
+            )
           )}
         </button>
 

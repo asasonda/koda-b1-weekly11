@@ -5,16 +5,21 @@ if (!API_BASE_URL) {
 }
 
 async function request(path, options = {}) {
-  const { token, headers, ...restOptions } = options;
+  const {
+    token = sessionStorage.getItem("accessToken"),
+    headers,
+    ...restOptions
+  } = options;
 
   const response = await fetch(`${API_BASE_URL}${path}`, {
     credentials: "omit",
     ...restOptions,
     headers: {
       Accept: "application/json",
-      ...(restOptions.body && {
-        "Content-Type": "application/json",
-      }),
+      ...(restOptions.body &&
+        !(restOptions.body instanceof FormData) && {
+          "Content-Type": "application/json",
+        }),
       ...(token && {
         Authorization: `Bearer ${token}`,
       }),
@@ -36,7 +41,7 @@ async function request(path, options = {}) {
     throw new Error(`${message} ${reference}`);
   }
 
-  if(response.status === 204){
+  if (response.status === 204) {
     return null;
   }
 

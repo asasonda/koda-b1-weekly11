@@ -77,10 +77,11 @@ public class SecurityConfiguration {
                                                 .permitAll()
 
                                                 .requestMatchers(HttpMethod.GET, "/api/v1/auth/me").authenticated()
-                                                .requestMatchers("/api/v1/support-team/**").authenticated()
-                                                .requestMatchers("/api/v1/category/**").authenticated()
-                                                .requestMatchers("/api/v1/users/**").authenticated()
-                                                .requestMatchers("/api/v1/support-team-member/**").authenticated()
+                                                .requestMatchers("/api/v1/support-team/**").hasRole("ADMIN")
+                                                .requestMatchers(HttpMethod.GET, "/api/v1/category").hasAnyRole("ADMIN", "REQUESTER")
+                                                .requestMatchers("/api/v1/category/**").hasRole("ADMIN")
+                                                .requestMatchers("/api/v1/users/**").hasRole("ADMIN")
+                                                .requestMatchers("/api/v1/support-team-member/**").hasAnyRole("ADMIN", "SUPERVISOR")
                                                 .requestMatchers(HttpMethod.POST, "/api/v1/ticket").hasRole("REQUESTER")
 
                                                 .requestMatchers(HttpMethod.GET, "/api/v1/ticket")
@@ -133,6 +134,12 @@ public class SecurityConfiguration {
                                                 .hasAnyRole("REQUESTER", "AGENT", "SUPERVISOR", "ADMIN")
 
                                                 .requestMatchers("/api/v1/ticket-approvals/**").hasRole("SUPERVISOR")
+                                                .requestMatchers("/api/v1/admin/audit-logs/**").hasRole("ADMIN")
+
+                                                .requestMatchers(
+                                                        "/api/v1/admin/reports/tickets/**",
+                                                        "/api/v1/admin/reports/approvals/**"
+                                                ).hasRole("ADMIN")
 
                                                 .anyRequest().denyAll())
                                 .exceptionHandling(errors -> errors

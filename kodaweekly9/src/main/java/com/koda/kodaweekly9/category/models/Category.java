@@ -57,7 +57,6 @@ public class Category{
         this.name = name;
         this.description = description;
         this.isActive = true;
-        this.requiresApproval = false;
         this.requiresApproval = Boolean.TRUE.equals(requiresApproval);
         this.createdAt = OffsetDateTime.now();
     }

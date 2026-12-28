@@ -2,7 +2,6 @@ package com.koda.kodaweekly9.ticket.attachments.controllers;
 
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
-import java.util.UUID;
 
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.io.Resource;

@@ -4,10 +4,15 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
+import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.koda.kodaweekly9.auditlog.models.AuditAction;
+import com.koda.kodaweekly9.auditlog.models.AuditEntityType;
+import com.koda.kodaweekly9.auditlog.service.AuditLogService;
 import com.koda.kodaweekly9.auth.dto.CreateUserRequest;
 import com.koda.kodaweekly9.auth.dto.UpdateUserRequest;
 import com.koda.kodaweekly9.auth.dto.auth.UserResponse;
@@ -18,6 +23,7 @@ import com.koda.kodaweekly9.auth.models.UserRole;
 import com.koda.kodaweekly9.auth.repository.AppUserRepository;
 import com.koda.kodaweekly9.auth.repository.RoleRepository;
 import com.koda.kodaweekly9.auth.repository.UserRoleRespository;
+import com.koda.kodaweekly9.common.dto.PageResponse;
 
 import lombok.RequiredArgsConstructor;
 
@@ -28,6 +34,8 @@ public class UserService {
     private final RoleRepository roleRepository;
     private final UserRoleRespository userRoleRespository;
     private final PasswordEncoder passwordEncoder;
+
+    private final AuditLogService auditLogService;
 
     private String normalize(String email){
         return email.strip().toLowerCase(Locale.ROOT);
@@ -114,7 +122,25 @@ public class UserService {
         var user = repoUser.findWithRolesById(id)
                 .orElseThrow(() -> new UserNotFoundException("User tidak ditemukan"));
         
+        boolean previousActive = Boolean.TRUE.equals(user.getIsActive());
         user.changeActive(active);
+        if(previousActive != active){
+            Long actorId = Long.valueOf(
+                SecurityContextHolder.getContext().getAuthentication().getName()
+            );
+
+            var actor = repoUser.findById(actorId)
+                .orElseThrow(() -> new UserNotFoundException("Actor tidak ditemukan"));
+
+            auditLogService.record(
+                actor, 
+                active ? AuditAction.USER_ACTIVATED : AuditAction.USER_DEACTIVATED, 
+                AuditEntityType.USER, 
+                String.valueOf(user.getId())
+            );
+        }
+
+
         return UserResponse.from(user);
     }
 
@@ -138,6 +164,22 @@ public class UserService {
 
         userRoleRespository.save(userRole);
         user.getUserRoles().add(userRole);
+
+        Long actorId = Long.valueOf(
+            SecurityContextHolder.getContext()
+                    .getAuthentication()
+                    .getName()
+        );
+
+        var actor = repoUser.findById(actorId)
+                .orElseThrow(() -> new UserNotFoundException("Actor tidak ditemukan"));
+
+        auditLogService.record(
+                actor,
+                AuditAction.USER_ROLE_CHANGED,
+                AuditEntityType.USER,
+                String.valueOf(user.getId())
+        );
 
         return UserResponse.from(user);
     }
@@ -175,6 +217,40 @@ public class UserService {
         userRoleRespository.saveAll(newUserRoles);
         currentUserRoles.addAll(newUserRoles);
 
+        Long actorId = Long.valueOf(
+            SecurityContextHolder.getContext()
+                    .getAuthentication()
+                    .getName()
+        );
+
+        var actor = repoUser.findById(actorId)
+                .orElseThrow(() -> new UserNotFoundException("Actor tidak ditemukan"));
+
+        auditLogService.record(
+                actor,
+                AuditAction.USER_ROLE_CHANGED,
+                AuditEntityType.USER,
+                String.valueOf(user.getId())
+        );
+
         return UserResponse.from(user);
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<UserResponse> findUsers(
+            String keyword,
+            String role,
+            Boolean active,
+            Pageable pageable
+    ) {
+        var users = repoUser.findUsers(
+                keyword,
+                role,
+                active,
+                pageable
+        );
+
+        var userResponses = users.map(UserResponse::from);
+        return PageResponse.from(userResponses);
     }
 }

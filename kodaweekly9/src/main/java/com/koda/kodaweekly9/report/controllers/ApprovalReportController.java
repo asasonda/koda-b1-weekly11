@@ -1,0 +1,62 @@
+package com.koda.kodaweekly9.report.controllers;
+
+import java.nio.charset.StandardCharsets;
+
+import org.springframework.data.domain.PageRequest;
+import org.springframework.http.CacheControl;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.koda.kodaweekly9.report.service.ApprovalReportService;
+import com.koda.kodaweekly9.report.writer.ApprovalCsvWriter;
+
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequestMapping("/api/v1/admin/reports/approvals")
+@RequiredArgsConstructor
+@PreAuthorize("hasRole('ADMIN')")
+public class ApprovalReportController {
+    private final ApprovalReportService approvalReportService;
+    private final ApprovalCsvWriter approvalCsvWriter;
+
+    @GetMapping
+    public ResponseEntity<?> findAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        return ResponseEntity.ok(
+                approvalReportService.findAll(
+                        PageRequest.of(page, size, Sort.by("id").ascending())));
+    }
+
+    @GetMapping(value = "/csv", produces = "text/csv")
+    public ResponseEntity<byte[]> exportCsv() {
+        var rows = approvalReportService.findAllForExport();
+        byte[] fileBytes = approvalCsvWriter.write(rows);
+
+        MediaType csvMediaType = new MediaType(
+                "text", "csv", StandardCharsets.UTF_8);
+
+        String contentDisposition = ContentDisposition
+                .attachment()
+                .filename("approval-report.csv")
+                .build()
+                .toString();
+
+        return ResponseEntity.ok()
+                .contentType(csvMediaType)
+                .header(HttpHeaders.CONTENT_DISPOSITION, contentDisposition)
+                .cacheControl(CacheControl.noStore())
+                .contentLength(fileBytes.length)
+                .body(fileBytes);
+    }
+}

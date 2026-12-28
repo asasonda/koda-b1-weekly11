@@ -1,9 +1,8 @@
 @base = http://localhost:2026
-
-@token = 
+@token = eyJraWQiOiJUUDNoS1dIeXVnelJGbm1nUFBNazItR3ZBaFgyTjlwR281VTJfODhZeEkwIiwidHlwIjoiSldUIiwiYWxnIjoiSFMyNTYifQ.eyJpc3MiOiJodHRwczovL2F1dGgua29kYXdlZWtseTkudGVzdCIsInN1YiI6IjEiLCJhdWQiOiJrb2Rhd2Vla2x5OS1hcGkiLCJleHAiOjE3OTg0ODIxNjQsImlhdCI6MTc5ODQ3ODU2NCwicm9sZXMiOlsiQURNSU4iXX0.oNMuKQ2-vE1R_H-KLgDXDvqorFvfX-ypmqnYi59yzjw
 
 ### cek status export
-GET {{base}}/api/v1/ticket/export/status
+GET {{base}}/api/v1/admin/reports/tickets/status
 Accept: application/json
 
 ### upload
@@ -14,3 +13,28 @@ Content-Type: multipart/form-data; boundary=boundary
 ### download
 GET {{base}}/api/v1/ticket/1/attachments/1/download
 Authorization: Bearer {{token}}
+
+
+
+### Ticket Report - Preview
+GET {{base}}/api/v1/admin/reports/tickets?page=0&size=10
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### Ticket Report - Export CSV
+GET {{base}}/api/v1/admin/reports/tickets/csv
+Authorization: Bearer {{token}}
+Accept: text/csv
+
+
+### Approval Report - Preview
+GET {{base}}/api/v1/admin/reports/approvals?page=0&size=10
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### Approval Report - Export CSV
+GET http://localhost:2026/api/v1/admin/reports/approvals/csv
+Authorization: Bearer {{token}}
+Accept: text/csv

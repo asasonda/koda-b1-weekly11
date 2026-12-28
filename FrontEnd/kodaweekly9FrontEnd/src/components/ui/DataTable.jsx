@@ -5,6 +5,7 @@ export function DataTable({
   data = [],
   rowKey = "id",
   emptyMessage = "No data available.",
+  footer,
 }) {
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
@@ -57,6 +58,7 @@ export function DataTable({
           </tbody>
         </table>
       </div>
+      {footer}
     </div>
   );
 }

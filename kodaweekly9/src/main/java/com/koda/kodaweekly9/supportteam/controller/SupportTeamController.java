@@ -1,19 +1,23 @@
 package com.koda.kodaweekly9.supportteam.controller;
 
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.koda.kodaweekly9.common.dto.PageResponse;
 import com.koda.kodaweekly9.supportteam.dto.SupportTeamRequest;
 import com.koda.kodaweekly9.supportteam.dto.SupportTeamResponse;
+import com.koda.kodaweekly9.supportteam.dto.SupportTeamSummaryResponse;
 import com.koda.kodaweekly9.supportteam.dto.UpdateSupportTeamRequest;
 import com.koda.kodaweekly9.supportteam.service.SupportTeamService;
 
-import io.micrometer.core.ipc.http.HttpSender.Response;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -23,6 +27,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.data.domain.Sort;
 
 
 @RestController
@@ -37,7 +42,14 @@ public class SupportTeamController {
         return ResponseEntity.ok(service.getAll());
     }
 
-    @GetMapping("/{code}")
+    @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<SupportTeamResponse> getById(@PathVariable("id") long id) 
+    {
+        return ResponseEntity.ok(service.findById(id));
+    }
+
+    @GetMapping("/code/{code}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<SupportTeamResponse> getByCode(@PathVariable("code") String code) {
         return ResponseEntity.ok(service.findByCode(code));
@@ -62,5 +74,21 @@ public class SupportTeamController {
     public ResponseEntity<Void> delete(@PathVariable("id") long id){
         service.delete(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/search")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<PageResponse<SupportTeamSummaryResponse>> findSupportTeams(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Boolean active,
+            @PageableDefault(
+                    size = 10,
+                    sort = "createdAt",
+                    direction = Sort.Direction.DESC
+            ) Pageable pageable
+    ) {
+        return ResponseEntity.ok(
+                service.search(keyword, active, pageable)
+        );
     }
 }

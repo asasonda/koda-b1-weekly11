@@ -110,7 +110,7 @@ kodaweekly9:
       console: logstash
   
   export:
-    enabled: false
+    enabled: ${PRODUCT_EXPORT_ENABLED:false}
   
   cors:
     allowed-origins: []

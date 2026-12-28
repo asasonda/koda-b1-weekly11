@@ -33,26 +33,4 @@ public class StmResponse {
             );
         }
     }
-
-    // public record SupportTeamMemberPageResponse(
-    //     List<SupportTeamMemberResponse> items,
-    //     int page,
-    //     int size,
-    //     long totalElements,
-    //     int totalPages,
-    //     boolean hasNext,
-    //     boolean hasPrevious
-    // ) {
-    //     public static SupportTeamMemberPageResponse from(Page<SupportTeamMemberResponse> result){
-    //         return new SupportTeamMemberPageResponse(
-    //             result.getContent(), 
-    //             result.getNumber(), 
-    //             result.getSize(), 
-    //             result.getTotalElements(), 
-    //             result.getTotalPages(), 
-    //             result.hasNext(), 
-    //             result.hasPrevious()
-    //         );
-    //     }
-    // }
 }

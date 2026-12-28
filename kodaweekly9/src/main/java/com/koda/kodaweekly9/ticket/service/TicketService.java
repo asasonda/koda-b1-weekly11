@@ -15,6 +15,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.koda.kodaweekly9.auditlog.models.AuditAction;
+import com.koda.kodaweekly9.auditlog.models.AuditEntityType;
+import com.koda.kodaweekly9.auditlog.service.AuditLogService;
 import com.koda.kodaweekly9.auth.models.AppUser;
 import com.koda.kodaweekly9.auth.repository.AppUserRepository;
 import com.koda.kodaweekly9.category.models.Category;
@@ -61,6 +64,8 @@ public class TicketService {
 
         private final TicketApprovalRepository approvalRepository;
         private final ApplicationEventPublisher eventPublisher;
+
+        private final AuditLogService auditLogService;
 
         public TicketResponse findByIdViaSelfInvocation(long id) {
                 return this.findById(id);
@@ -330,6 +335,13 @@ public class TicketService {
                         "Ticket assigned to " + assignee.getFullName()
                 );
 
+                auditLogService.record(
+                        supervisor, 
+                        AuditAction.TICKET_ASSIGNED, 
+                        AuditEntityType.TICKET, 
+                        String.valueOf(saved.getId())
+                );
+
                 return TicketResponse.from(saved);
         }
 
@@ -411,6 +423,14 @@ public class TicketService {
                                 newAssignee.getId(),
                                 true));
 
+                auditLogService.record(
+                        supervisor,
+                        AuditAction.TICKET_REASSIGNED,
+                        AuditEntityType.TICKET,
+                        String.valueOf(saved.getId())
+                );
+
+
                 return TicketResponse.from(saved);
         }
 
@@ -483,6 +503,14 @@ public class TicketService {
                         newValues,
                         "Agent started working on ticket");
 
+                auditLogService.record(
+                        agent,
+                        AuditAction.TICKET_STATUS_CHANGED,
+                        AuditEntityType.TICKET,
+                        String.valueOf(saved.getId())
+                );
+
+
                 return TicketResponse.from(saved);
         }
 
@@ -547,6 +575,14 @@ public class TicketService {
                         newValues,
                         "Ticket put on hold");
 
+                auditLogService.record(
+                        agent,
+                        AuditAction.TICKET_STATUS_CHANGED,
+                        AuditEntityType.TICKET,
+                        String.valueOf(saved.getId())
+                );
+
+
                 return TicketResponse.from(saved);
         }
 
@@ -610,6 +646,14 @@ public class TicketService {
                                 oldValues,
                                 newValues,
                                 "Agent continued working on ticket");
+                
+                auditLogService.record(
+                        agent,
+                        AuditAction.TICKET_STATUS_CHANGED,
+                        AuditEntityType.TICKET,
+                        String.valueOf(saved.getId())
+                );
+
 
                 return TicketResponse.from(saved);
         }
@@ -673,6 +717,14 @@ public class TicketService {
                         oldValues,
                         newValues,
                         "Agent resolved the ticket");
+                
+                auditLogService.record(
+                        agent,
+                        AuditAction.TICKET_STATUS_CHANGED,
+                        AuditEntityType.TICKET,
+                        String.valueOf(saved.getId())
+                );
+
 
                 return TicketResponse.from(saved);
         }
@@ -764,6 +816,14 @@ public class TicketService {
                                 oldValues,
                                 newValues,
                                 "Ticket cancelled");
+                
+                auditLogService.record(
+                        actor,
+                        AuditAction.TICKET_STATUS_CHANGED,
+                        AuditEntityType.TICKET,
+                        String.valueOf(saved.getId())
+                );
+
 
                 return TicketResponse.from(saved);
         }
@@ -832,6 +892,14 @@ public class TicketService {
                                 oldValues,
                                 newValues,
                                 "Requester reopened the ticket");
+                
+                auditLogService.record(
+                        requester,
+                        AuditAction.TICKET_STATUS_CHANGED,
+                        AuditEntityType.TICKET,
+                        String.valueOf(saved.getId())
+                );
+
 
                 return TicketResponse.from(saved);
         }
@@ -900,6 +968,14 @@ public class TicketService {
                                 oldValues,
                                 newValues,
                                 "Requester confirmed ticket resolution");
+
+                auditLogService.record(
+                        requester,
+                        AuditAction.TICKET_STATUS_CHANGED,
+                        AuditEntityType.TICKET,
+                        String.valueOf(saved.getId())
+                );
+
 
                 return TicketResponse.from(saved);
         }

@@ -1,6 +1,7 @@
 package com.koda.kodaweekly9.category.dto;
 
 import com.koda.kodaweekly9.category.models.Category;
+import com.koda.kodaweekly9.supportteam.models.SupportTeam;
 
 public record CategoryResponse(
     long id,
@@ -14,6 +15,7 @@ public record CategoryResponse(
     String supportTeamName
 ) {
     public static CategoryResponse from(Category category) {
+        SupportTeam supportTeam = category.getSupportTeam();
         return new CategoryResponse(
             category.getId(),
             category.getCode(),
@@ -21,9 +23,9 @@ public record CategoryResponse(
             category.getDescription(),
             category.getIsActive(),
             category.getRequiresApproval(),
-            category.getSupportTeam().getId(),
-            category.getSupportTeam().getCode(),
-            category.getSupportTeam().getName()
+            supportTeam != null ? supportTeam.getId() : null,
+            supportTeam != null ? supportTeam.getCode() : null,
+            supportTeam != null ? supportTeam.getName() : null
         );
     }
 }

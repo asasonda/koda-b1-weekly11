@@ -3,12 +3,21 @@ package com.koda.kodaweekly9.supportteam.service;
 import java.security.SecureRandom;
 import java.util.List;
 
+import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.koda.kodaweekly9.auditlog.models.AuditAction;
+import com.koda.kodaweekly9.auditlog.models.AuditEntityType;
+import com.koda.kodaweekly9.auditlog.service.AuditLogService;
+import com.koda.kodaweekly9.auth.models.AppUser;
+import com.koda.kodaweekly9.auth.repository.AppUserRepository;
 import com.koda.kodaweekly9.common.aspect.TrackExecutionTime;
+import com.koda.kodaweekly9.common.dto.PageResponse;
 import com.koda.kodaweekly9.supportteam.dto.SupportTeamRequest;
 import com.koda.kodaweekly9.supportteam.dto.SupportTeamResponse;
+import com.koda.kodaweekly9.supportteam.dto.SupportTeamSummaryResponse;
 import com.koda.kodaweekly9.supportteam.dto.UpdateSupportTeamRequest;
 import com.koda.kodaweekly9.supportteam.exception.SupportTeamNotFoundCodeException;
 import com.koda.kodaweekly9.supportteam.exception.SupportTeamNotFoundIdException;
@@ -23,6 +32,9 @@ import lombok.RequiredArgsConstructor;
 public class SupportTeamService {
     private final SupportTeamRepository repository;
 
+    private final AuditLogService auditLogService;
+    private final AppUserRepository userRepository;
+
     @TrackExecutionTime
     @Transactional(readOnly = true)
     public List<SupportTeamResponse> getAll() {
@@ -30,6 +42,15 @@ public class SupportTeamService {
                 .stream()
                 .map(SupportTeamResponse::from)
                 .toList();
+    }
+
+    @TrackExecutionTime
+    @Transactional(readOnly = true)
+    public SupportTeamResponse findById(long id) {
+        SupportTeam supportTeam = repository.findById(id)
+                .orElseThrow(() -> new SupportTeamNotFoundIdException(id));
+
+        return SupportTeamResponse.from(supportTeam);
     }
 
     @TrackExecutionTime
@@ -56,6 +77,24 @@ public class SupportTeamService {
         );
 
         SupportTeam save = repository.save(supportTeam);
+
+        Long actorId = Long.valueOf(
+            SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getName()
+        );
+
+        AppUser actor = userRepository.findById(actorId)
+                .orElseThrow(() -> new IllegalStateException("Authenticated user not found"));
+
+        auditLogService.record(
+            actor,
+            AuditAction.SUPPORT_TEAM_CHANGED,
+            AuditEntityType.SUPPORT_TEAM,
+            String.valueOf(save.getId())
+        );
+
+
         return SupportTeamResponse.from(save);
     }
 
@@ -69,6 +108,22 @@ public class SupportTeamService {
             request.name(), 
             request.description(), 
             request.isActive());
+
+        Long actorId = Long.valueOf(
+            SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getName()
+        );
+
+        AppUser actor = userRepository.findById(actorId)
+                .orElseThrow(() -> new IllegalStateException("Authenticated user not found"));
+
+        auditLogService.record(
+            actor,
+            AuditAction.SUPPORT_TEAM_CHANGED,
+            AuditEntityType.SUPPORT_TEAM,
+            String.valueOf(supportTeam.getId())
+        );
 
         return SupportTeamResponse.from(supportTeam);
     }
@@ -97,5 +152,20 @@ public class SupportTeamService {
         }
         return code.toString();
     }
+
+    @TrackExecutionTime
+    @Transactional(readOnly = true)
+    public PageResponse<SupportTeamSummaryResponse> search(
+            String keyword,
+            Boolean active,
+            Pageable pageable
+    ) {
+        return PageResponse.from(
+                repository.findSupportTeams(keyword, active, pageable)
+                        .map(SupportTeamSummaryResponse::from)
+        );
+    }
+
+    
 }
 

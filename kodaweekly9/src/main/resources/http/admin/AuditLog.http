@@ -1,0 +1,29 @@
+@base = http://localhost:2026
+@token = eyJraWQiOiJUUDNoS1dIeXVnelJGbm1nUFBNazItR3ZBaFgyTjlwR281VTJfODhZeEkwIiwidHlwIjoiSldUIiwiYWxnIjoiSFMyNTYifQ.eyJpc3MiOiJodHRwczovL2F1dGgua29kYXdlZWtseTkudGVzdCIsInN1YiI6IjEiLCJhdWQiOiJrb2Rhd2Vla2x5OS1hcGkiLCJleHAiOjE3OTg0NTU1MDQsImlhdCI6MTc5ODQ1MTkwNCwicm9sZXMiOlsiQURNSU4iXX0.PlUpHAz_btdsrOIr0pBYUt0q3tmSvdbxOm6SCPW4tyQ
+
+### pagination
+GET {{base}}/api/v1/admin/audit-logs?page=0&size=10
+Authorization: Bearer {{token}}
+
+
+### get all
+GET {{base}}/api/v1/admin/audit-logs/data
+Authorization: Bearer {{token}}
+
+### semua data
+GET {{base}}/api/v1/admin/audit-logs/search?page=0&size=10
+
+### filter action
+GET {{base}}/api/v1/admin/audit-logs/search?action=TICKET_ASSIGNED
+
+### filter entity type
+GET {{base}}/api/v1/admin/audit-logs/search?entityType=TICKET
+
+### filter actor
+GET {{base}}/api/v1/admin/audit-logs/search?actorId=1
+
+### filter tanggal
+GET {{base}}/api/v1/admin/audit-logs/search?startDate=2026-12-01&endDate=2026-12-28
+
+### kombinasi filter
+GET {{base}}/api/v1/admin/audit-logs/search?keyword=45&action=TICKET_ASSIGNED&entityType=TICKET&actorId=1&startDate=2026-12-01&endDate=2026-12-28&page=0&size=10

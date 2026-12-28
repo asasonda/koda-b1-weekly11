@@ -43,8 +43,9 @@ export const NAVIGATION_BY_ROLE = {
       group: "WORKSPACE",
       items: [
         { label: "Dashboard", path: "/supervisor/dashboard", icon: LayoutGrid },
-        { label: "All Tickets", path: "/supervisor/tickets", icon: Ticket },
-        { label: "Approvals", path: "/supervisor/approvals", icon: CheckCircle },
+        { label: "Team Tickets", path: "/supervisor/tickets", icon: Ticket },
+        { label: "Approval Requests", path: "/supervisor/approvals", icon: CheckCircle },
+        { label: "Reports", path: "/supervisor/reports", icon: BarChart2 },
       ],
     },
     {

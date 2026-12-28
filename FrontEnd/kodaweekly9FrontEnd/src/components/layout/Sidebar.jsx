@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { ChevronDown, Headphones } from "lucide-react";
 
 export function Sidebar({
@@ -45,7 +45,9 @@ export function Sidebar({
               <ul className="space-y-0.5">
                 {group.items.map((item) => {
                   const Icon = item.icon;
-                  const isActive = activePath === item.path;
+                  const isActive =
+                    activePath === item.path ||
+                    (item.path !== "/" && activePath.startsWith(`${item.path}/`));
 
                   return (
                     <li key={item.path}>
@@ -103,7 +105,9 @@ export function Sidebar({
                   <ul className="space-y-1">
                     {group.items.map((item) => {
                       const Icon = item.icon;
-                      const isActive = activePath === item.path;
+                      const isActive =
+                        activePath === item.path ||
+                        (item.path !== "/" && activePath.startsWith(`${item.path}/`));
 
                       return (
                         <li key={item.path}>

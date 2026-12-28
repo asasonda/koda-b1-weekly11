@@ -3,6 +3,8 @@ package com.koda.kodaweekly9.auth.repository;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -41,5 +43,65 @@ public interface AppUserRepository extends JpaRepository<AppUser, Long> {
     boolean existsByUserNameAndIdNot(String userName, long id);
 
     List<UserResponse> findAllByOrderByIdAsc();
-    
+
+    @Query(
+        value = """
+            SELECT u
+            FROM AppUser u
+            WHERE
+                (
+                    :keyword IS NULL
+                    OR :keyword = ''
+                    OR LOWER(u.userName) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                    OR LOWER(u.employeeNumber) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                    OR LOWER(u.fullName) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                    OR LOWER(u.email) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                )
+                AND (
+                    :role IS NULL
+                    OR EXISTS (
+                        SELECT ur
+                        FROM UserRole ur
+                        WHERE ur.user = u
+                        AND ur.role.name = :role
+                    )
+                )
+                AND (
+                    :active IS NULL
+                    OR u.isActive = :active
+                )
+            """,
+        countQuery = """
+            SELECT COUNT(u)
+            FROM AppUser u
+            WHERE
+                (
+                    :keyword IS NULL
+                    OR :keyword = ''
+                    OR LOWER(u.userName) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                    OR LOWER(u.employeeNumber) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                    OR LOWER(u.fullName) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                    OR LOWER(u.email) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                )
+                AND (
+                    :role IS NULL
+                    OR EXISTS (
+                        SELECT ur
+                        FROM UserRole ur
+                        WHERE ur.user = u
+                        AND ur.role.name = :role
+                    )
+                )
+                AND (
+                    :active IS NULL
+                    OR u.isActive = :active
+                )
+            """
+    )
+    Page<AppUser> findUsers(
+        @Param("keyword") String keyword,
+        @Param("role") String role,
+        @Param("active") Boolean active,
+        Pageable pageable
+    );
 }

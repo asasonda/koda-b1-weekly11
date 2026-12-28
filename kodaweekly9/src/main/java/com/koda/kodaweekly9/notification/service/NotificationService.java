@@ -63,6 +63,7 @@ public class NotificationService {
                 .countByUser_IdAndIsReadFalse(userId);
     }
 
+    @Transactional
     public void markAsRead(Long notificationId) {
         Long userId = getCurrentUserId();
 
@@ -75,6 +76,7 @@ public class NotificationService {
         notification.markAsRead();
     }
 
+    @Transactional
     public void markAllAsRead() {
         Long userId = getCurrentUserId();
 

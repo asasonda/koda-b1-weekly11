@@ -3,9 +3,17 @@ package com.koda.kodaweekly9.category.service;
 import java.security.SecureRandom;
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.koda.kodaweekly9.auditlog.models.AuditAction;
+import com.koda.kodaweekly9.auditlog.models.AuditEntityType;
+import com.koda.kodaweekly9.auditlog.service.AuditLogService;
+import com.koda.kodaweekly9.auth.models.AppUser;
+import com.koda.kodaweekly9.auth.repository.AppUserRepository;
 import com.koda.kodaweekly9.category.dto.CategoryRequest;
 import com.koda.kodaweekly9.category.dto.CategoryResponse;
 import com.koda.kodaweekly9.category.dto.UpdateCategoryRequest;
@@ -13,6 +21,7 @@ import com.koda.kodaweekly9.category.exception.CategoryIdNotFoundException;
 import com.koda.kodaweekly9.category.models.Category;
 import com.koda.kodaweekly9.category.repository.CategoryRepository;
 import com.koda.kodaweekly9.common.aspect.TrackExecutionTime;
+import com.koda.kodaweekly9.common.dto.PageResponse;
 import com.koda.kodaweekly9.supportteam.exception.SupportInactiveException;
 import com.koda.kodaweekly9.supportteam.exception.SupportTeamNotFoundIdException;
 import com.koda.kodaweekly9.supportteam.models.SupportTeam;
@@ -26,10 +35,8 @@ import lombok.RequiredArgsConstructor;
 public class CategoryService {
     private final CategoryRepository repository;
     private final SupportTeamRepository supportTeamRepository;
-
-    // public void findByIdViaSelfInvocation(long id){
-    //     this.findById(id);
-    // }
+    private final AuditLogService auditLogService;
+    private final AppUserRepository userRepository;
     
     @TrackExecutionTime
     @Transactional(readOnly = true)
@@ -73,6 +80,18 @@ public class CategoryService {
         );
 
         Category save = repository.save(category);
+
+        Long actorId = Long.valueOf(SecurityContextHolder.getContext().getAuthentication().getName());
+        AppUser actor = userRepository.findById(actorId)
+            .orElseThrow(() -> new IllegalArgumentException("Authenticated user not found"));
+
+        auditLogService.record(
+            actor, 
+            AuditAction.CATEGORY_CREATED, 
+            AuditEntityType.CATEGORY, 
+            String.valueOf(save.getId())
+        );
+
         return CategoryResponse.from(save);
     }
 
@@ -108,7 +127,48 @@ public class CategoryService {
                 ? category.getRequiresApproval()
                 : request.requiresApproval()
         );
+
+        Long actorId = Long.valueOf(
+            SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getName()
+        );
+
+        AppUser actor = userRepository.findById(actorId)
+                .orElseThrow(() -> new IllegalStateException("Authenticated user not found"));
+
+        auditLogService.record(
+            actor,
+            AuditAction.CATEGORY_UPDATED,
+            AuditEntityType.CATEGORY,
+            String.valueOf(category.getId())
+        );
+        
         return CategoryResponse.from(category);
+    }
+
+    @TrackExecutionTime
+    @Transactional(readOnly = true)
+    public PageResponse<CategoryResponse> search(
+            String keyword,
+            Long supportTeamId,
+            Boolean requiresApproval,
+            Boolean isActive,
+            Pageable pageable
+    ) {
+        String searchKeyword = keyword == null || keyword.isBlank()
+                ? ""
+                : keyword.trim();
+
+        Page<CategoryResponse> categories = repository.searchCategories(
+                searchKeyword,
+                supportTeamId,
+                requiresApproval,
+                isActive,
+                pageable
+        ).map(CategoryResponse::from);
+
+        return PageResponse.from(categories);
     }
 
     private String generateCode(){

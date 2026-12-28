@@ -2,6 +2,8 @@ package com.koda.kodaweekly9.auth.controller;
 
 import java.util.List;
 
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -12,6 +14,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.koda.kodaweekly9.auth.dto.ChangeActiveRequest;
@@ -21,6 +24,8 @@ import com.koda.kodaweekly9.auth.dto.AssignRoleRequest.addRoleRequest;
 import com.koda.kodaweekly9.auth.dto.AssignRoleRequest.replaceRolesRequest;
 import com.koda.kodaweekly9.auth.dto.auth.UserResponse;
 import com.koda.kodaweekly9.auth.service.UserService;
+import com.koda.kodaweekly9.common.dto.PageResponse;
+import org.springframework.data.domain.Sort;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -78,6 +83,23 @@ public class UserController {
         @Valid @RequestBody replaceRolesRequest request) {
         
         return ResponseEntity.ok(service.replaceRoles(id, request.roles()));
+    }
+
+
+    @GetMapping("/search")
+    public ResponseEntity<PageResponse<UserResponse>> findUsers(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String role,
+            @RequestParam(required = false) Boolean active,
+            @PageableDefault(
+                size = 10,
+                sort = "createdAt",
+                direction = Sort.Direction.DESC
+            ) Pageable pageable
+    ) {
+        return ResponseEntity.ok(
+            service.findUsers(keyword, role, active, pageable)
+        );
     }
     
 }

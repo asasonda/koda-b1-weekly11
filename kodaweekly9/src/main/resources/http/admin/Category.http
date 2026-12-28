@@ -1,6 +1,6 @@
 @base = http://localhost:2026
 
-@token = eyJraWQiOiJ4SUwxYTZheDByN3BudTlCMFZ0XzI5cHBBaUdZeHRQbUhEdmF6TG90eUpFIiwidHlwIjoiSldUIiwiYWxnIjoiSFMyNTYifQ.eyJpc3MiOiJodHRwczovL2F1dGgua29kYXdlZWtseTkudGVzdCIsInN1YiI6IjEiLCJhdWQiOiJrb2Rhd2Vla2x5OS1hcGkiLCJleHAiOjE3OTgzMDUzMTgsImlhdCI6MTc5ODMwMTcxOCwicm9sZXMiOlsiQURNSU4iXX0.0ysUPIGuB5Zf9pcfU-xzBcdrtOf__bMOREVoEQkDJvQ
+@token = eyJraWQiOiJOSXRCOXQxdXhFRFhVR1RmNXJCbHFCQnBuT25yQUJhVVhtX0c1TElPc2Y0IiwidHlwIjoiSldUIiwiYWxnIjoiSFMyNTYifQ.eyJpc3MiOiJodHRwczovL2F1dGgua29kYXdlZWtseTkudGVzdCIsInN1YiI6IjEiLCJhdWQiOiJrb2Rhd2Vla2x5OS1hcGkiLCJleHAiOjE3OTgzODg2NDUsImlhdCI6MTc5ODM4NTA0NSwicm9sZXMiOlsiQURNSU4iXX0.iNjWJKVee2sMLvjgm1sHsAz9dRIekJ0CmBf4GkjcZfY
 GET {{base}}/api/v1/category
 Authorization: Bearer {{token}}
 Accept: application/json
@@ -42,12 +42,17 @@ Content-Type: application/json
 
 {
     "supportTeamId": 1,
-    "name": "Bug",
-    "description": "Error, kegagalan fungsi, dan gangguan pada aplikasi",
-    "isActive": false
+    "name": "Network Access Request",
+    "description": "Permintaan akses VPN, LAN, konfigurasi jaringan, dan perubahan hak akses jaringan Test Audit",
+    "isActive": true,
+    "requiresApproval": true
 }
 
 
 ### delete
 DELETE {{base}}/api/v1/category/2
+Authorization: Bearer {{token}}
+
+### search dan filter
+GET {{base}}/api/v1/category/search?keyword=network&supportTeamId=1&requiresApproval=true&isActive=true&page=0&size=10&sortBy=name&direction=ASC
 Authorization: Bearer {{token}}

@@ -5,6 +5,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.koda.kodaweekly9.auditlog.models.AuditAction;
+import com.koda.kodaweekly9.auditlog.models.AuditEntityType;
+import com.koda.kodaweekly9.auditlog.service.AuditLogService;
 import com.koda.kodaweekly9.auth.models.AppUser;
 import com.koda.kodaweekly9.auth.repository.AppUserRepository;
 import com.koda.kodaweekly9.supportteammember.repository.SupportTeamMemberRepository;
@@ -25,6 +28,8 @@ public class TicketApprovalService {
     private final AppUserRepository userRepository;
     private final SupportTeamMemberRepository memberRepository;
     private final ApplicationEventPublisher eventPublisher;
+
+    private final AuditLogService auditLogService;
 
     @Transactional
     public void approve(Long ticketId) {
@@ -69,8 +74,14 @@ public class TicketApprovalService {
                 ticketId, 
                 approval.getRequestedBy().getId(), 
                 supervisor.getId(), 
-                approval.getStatus().name()
-        )
+                approval.getStatus().name())
+        );
+
+        auditLogService.record(
+                supervisor, 
+                AuditAction.APPROVAL_APPROVED, 
+                AuditEntityType.TICKET_APPROVAL, 
+                String.valueOf(ticketId)
         );
     }
 
@@ -119,6 +130,12 @@ public class TicketApprovalService {
                 supervisor.getId(), 
                 approval.getStatus().name())
         );
+
+        auditLogService.record(
+                supervisor, 
+                AuditAction.APPROVAL_REJECTED, 
+                AuditEntityType.TICKET_APPROVAL, 
+                String.valueOf(ticketId));
     }
 
     private Long getCurrentUserId() {
